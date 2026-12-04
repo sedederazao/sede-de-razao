@@ -300,6 +300,267 @@
     <!-- =========================================================================
          DOBRA 4 — BÔNUS ESPECIAIS DESBLOQUEADOS HOJE (TELA 4)
          ========================================================================= -->
+    
+<!-- INICIO DO CARROSSEL -->
+
+<style>
+  .conversas-track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding: 10px 4px 20px;
+  }
+
+  .conversas-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .conversa-slide {
+    flex: 0 0 85%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .conversa-slide img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 14px;
+    border: 1px solid #E5DAC8;
+    box-shadow: 0 6px 18px rgba(0,0,0,.08);
+  }
+
+  .conversa-seta {
+    width: 42px;
+    height: 42px;
+    border: 1px solid #E5DAC8;
+    border-radius: 50%;
+    background: #FFFDF9;
+    color: #9D712B;
+    font-size: 25px;
+    cursor: pointer;
+  }
+
+  .conversa-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #D8CCBA;
+    border: none;
+    cursor: pointer;
+  }
+
+  .conversa-dot.ativo {
+    background: #C29142;
+  }
+
+  @media (min-width: 768px) {
+    .conversa-slide {
+      flex-basis: calc((100% - 32px) / 3);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .conversas-track {
+      scroll-behavior: auto;
+    }
+  }
+</style>
+
+<section id="conversas" class="py-12 sm:py-16 px-4">
+
+  <div class="max-w-5xl mx-auto">
+
+    <div class="text-center mb-8">
+
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-[#161616] mb-3">
+        Veja como estudar com o material
+        <span class="gold-text">na prática</span>
+      </h2>
+
+      <p class="text-sm sm:text-base text-[#645E55] max-w-xl mx-auto leading-relaxed">
+        Muito mais do que um PDF. Um material pensado
+        para ler, anotar, consultar e aplicar
+        nas conversas do dia a dia.
+      </p>
+
+      <p class="text-sm text-[#645E55] mt-3">
+        Demonstrações ilustrativas de uso do material.
+      </p>
+
+    </div>
+
+    <div id="conversas-track" class="conversas-track"
+         tabindex="0" aria-label="Exemplos de uso do material">
+
+      <div class="conversa-slide">
+        <img
+          src="./Conversa de estudos e reflexão-5.png"
+          alt="Rotina de estudos"
+          loading="lazy"
+          decoding="async">
+      </div>
+
+      <div class="conversa-slide">
+        <img
+          src="./Conversa sobre o Método RESPONDA-1.png"
+          alt="Método RESPONDA"
+          loading="lazy"
+          decoding="async">
+      </div>
+
+      <div class="conversa-slide">
+        <img
+          src="./Exemplo de conversa no WhatsApp-3.png"
+          alt="Estudo pelo celular"
+          loading="lazy"
+          decoding="async">
+      </div>
+
+      <div class="conversa-slide">
+        <img
+          src="./Conversa sobre ciência e fé no WhatsApp-2.png"
+          alt="Estudo sobre ciência e fé"
+          loading="lazy"
+          decoding="async">
+      </div>
+
+      <div class="conversa-slide">
+        <img
+          src="./Conversa sobre estudo bíblico no WhatsApp-4.png"
+          alt="Estudo com material impresso"
+          loading="lazy"
+          decoding="async">
+      </div>
+
+    </div>
+
+    <div class="flex items-center justify-center gap-5 mt-2">
+
+      <button type="button"
+              id="conversa-prev"
+              class="conversa-seta"
+              aria-label="Imagem anterior">
+        &#8249;
+      </button>
+
+      <div id="conversas-dots"
+           class="flex items-center gap-2">
+      </div>
+
+      <button type="button"
+              id="conversa-next"
+              class="conversa-seta"
+              aria-label="Próxima imagem">
+        &#8250;
+      </button>
+
+    </div>
+
+    <p class="text-center text-xs text-[#645E55] mt-4">
+      Deslize para ver mais imagens
+    </p>
+
+    <div class="text-center mt-8">
+
+      <a href="#planos"
+         class="btn-green-main inline-block rounded-xl px-8 py-4 font-bold text-sm sm:text-base">
+        QUERO TER ACESSO AO MATERIAL
+      </a>
+
+    </div>
+
+  </div>
+
+</section>
+
+<script>
+(function () {
+
+  const track = document.getElementById('conversas-track');
+  const slides = [...track.querySelectorAll('.conversa-slide')];
+  const dots = document.getElementById('conversas-dots');
+
+  function passo() {
+    return slides[0].getBoundingClientRect().width + 16;
+  }
+
+  function quantidade() {
+    return Math.max(1, Math.ceil(
+      (track.scrollWidth - track.clientWidth) / passo() - 0.01
+    ) + 1);
+  }
+
+  function atualizar() {
+
+    const total = quantidade();
+
+    const atual = Math.min(
+      total - 1,
+      Math.round(track.scrollLeft / passo())
+    );
+
+    [...dots.children].forEach((dot, i) => {
+      dot.classList.toggle('ativo', i === atual);
+      dot.setAttribute('aria-current', i === atual);
+    });
+
+  }
+
+  function criarDots() {
+
+    dots.innerHTML = '';
+
+    for (let i = 0; i < quantidade(); i++) {
+
+      const dot = document.createElement('button');
+
+      dot.type = 'button';
+      dot.className = 'conversa-dot';
+
+      dot.setAttribute(
+        'aria-label',
+        'Posição ' + (i + 1)
+      );
+
+      dot.addEventListener('click', () => {
+        track.scrollTo({left: i * passo()});
+      });
+
+      dots.appendChild(dot);
+
+    }
+
+    atualizar();
+
+  }
+
+  document.getElementById('conversa-prev')
+    .addEventListener('click', () => {
+      track.scrollBy({left: -passo()});
+    });
+
+  document.getElementById('conversa-next')
+    .addEventListener('click', () => {
+      track.scrollBy({left: passo()});
+    });
+
+  track.addEventListener(
+    'scroll', atualizar, {passive: true}
+  );
+
+  window.addEventListener('resize', criarDots);
+
+  criarDots();
+
+})();
+</script>
+
+<!-- FIM DO CARROSSEL -->
+
     <section id="bonus" class="py-14 sm:py-16 px-4">
       <div class="max-w-5xl mx-auto">
         <div class="text-center mb-10">
